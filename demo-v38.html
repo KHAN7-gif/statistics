@@ -800,7 +800,7 @@ function animateGoalProgress(cardBox,yearTotal,target){
 function arrivalComposition(d,n,sea,air,valid,m){
  const items=[[t('Arrival Type','Jenis Ketibaan'),d,n,t('Domestic','Domestik'),t('International','Antarabangsa'),'#D946EF','#14B8A6'],[t('Arrival Mode','Mod Ketibaan'),sea,air,t('By Sea','Laut'),t('By Air','Udara'),'#F59E0B','#3B82F6']];
  const cards=items.map(([title,x,y,l1,l2,c1,c2])=>{const total=x+y,p=total?100*x/total:0,q=total?100*y/total:0;const pct=v=>valid&&total?v.toFixed(1)+'%':'—';const legend=(label,v,share,c)=>'<div class="ac-legend"><i style="background:'+c+'"></i><span>'+label+'</span><strong>'+ (valid?fmt(v):'—')+'</strong><small>'+pct(share)+'</small></div>';return '<div class="ac-card"><h3>'+title+'</h3><div class="ac-body"><div class="ac-ring" role="img" aria-label="'+l1+' '+pct(p)+', '+l2+' '+pct(q)+'" style="background:'+(valid&&total?'conic-gradient('+c1+' 0% '+p+'%, '+c2+' '+p+'% 100%)':'#8293a544')+'"><div><strong>'+pct(p)+'</strong><small>'+l1+'</small><span class="ac-total">'+(valid?fmt(total):'—')+'</span></div></div><div class="ac-values">'+legend(l1,x,p,c1)+legend(l2,y,q,c2)+'</div></div></div>';}).join('');
- return '<div class="arrival-composition"><div class="ac-heading"><h2>'+t('Arrival Composition','Komposisi Ketibaan')+'</h2><small>'+(m<0?t('2026 · Recorded months','2026 · Bulan direkod'):monthName(m)+' 2026')+'</small></div><div class="ac-grid">'+cards+'</div></div>';
+ return '<div class="arrival-composition"><div class="ac-heading"><h2>'+t('Arrival Composition','Komposisi Ketibaan')+'</h2></div><div class="ac-grid">'+cards+'</div></div>';
 }
 function overviewScopeControl(){
  const root=document.createElement('div');

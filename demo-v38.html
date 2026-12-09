@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LBNstatistics · V51 DEMO</title><style>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LBNstatistics · V52 DEMO</title><style>
 *{box-sizing:border-box}body{margin:0;font:15px system-ui;color:#142d43;background:#f3f6fa}aside{position:fixed;width:240px;height:100vh;background:#102b46;color:white;padding:28px 18px}h1{font-size:27px;margin:0}small{color:#8194a6}aside small{color:#a9c3d7}nav{margin-top:35px}button,select,input{font:inherit;padding:10px 13px;border:1px solid #dbe3eb;border-radius:8px;background:white;color:inherit}nav button{display:block;width:100%;text-align:left;background:transparent;color:#d8e6ef;border:0;margin:6px 0;cursor:pointer}nav button.active,nav button:hover{background:#244660;color:white}main{margin-left:240px;padding:28px 34px;max-width:1700px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.filters{display:flex;gap:8px;flex-wrap:wrap}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:24px 0}.card,section{background:white;border:1px solid #e0e7ee;border-radius:14px;padding:20px}.card strong{display:block;font-size:32px;margin:10px 0}.grid{display:grid;grid-template-columns:2fr 1fr;gap:16px}section{margin-bottom:16px;overflow:auto}h2{font-size:18px;margin:0 0 16px}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:11px;border-bottom:1px solid #edf1f5}th{font-size:12px;color:#64788a} .bar{height:8px;background:#16a89d;border-radius:5px}.muted{color:#64788a}.notice{background:#fff6df;padding:12px;border-radius:8px;margin:12px 0}svg{width:100%;height:auto} @media(max-width:900px){aside{position:static;width:100%;height:auto;padding:16px}nav{display:flex;overflow:auto;margin-top:12px}nav button{white-space:nowrap;width:auto}main{margin:0;padding:16px}.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}@media(max-width:420px){.card strong{font-size:24px}.card{padding:12px}} .country-label{display:flex;gap:.55rem;align-items:center;min-width:0;margin-bottom:.28rem}.country-label img{width:24px;height:16px;object-fit:contain;flex:none;border-radius:2px;box-shadow:0 0 0 1px #142d4323}.country-label span{overflow-wrap:anywhere}
 .country-corporate{padding:0;overflow:hidden;border-radius:12px;border-color:#d9e3ed}
 .country-corporate .country-top{padding:18px 22px 15px;border-top:3px solid #187e82;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -726,9 +726,9 @@ render=function(){
  if(!rr.length)cardBox.querySelectorAll('strong').forEach(e=>e.textContent='—');
  const left=document.querySelector('.overview-grid > div');
  const labels=['Marine Department','LDA','Immigration Airport','Immigration (Brunei)'], values=[s[1]+s[5],s[2]+s[6],a,s[3]+s[7]];
- left.innerHTML='<section><h2>'+t('Arrival trends','Trend ketibaan')+' · V51 DEMO</h2><svg viewBox="0 0 660 220" style="width:100%;height:auto" role="img" aria-label="Monthly arrivals">'+months.map((name,i)=>{const v=demoRows[i]?sum(demoRows[i]):null,x=35+i*51;return (v===null?'<rect x="'+x+'" y="25" width="30" height="165" fill="none" stroke="#8998a8" stroke-dasharray="4 4"/>':'<rect x="'+x+'" y="'+(190-v/120000*165)+'" width="30" height="'+v/120000*165+'" rx="4" fill="#16a89d" opacity="'+(m<0||m===i?1:.3)+'"><title>'+fmt(v)+'</title></rect>')+'<text x="'+(x+15)+'" y="207" text-anchor="middle" font-size="11" fill="currentColor">'+name+'</text>'}).join('')+'</svg><small>Nov / Dec: pending confirmation</small></section><section><h2>'+t('Arrival by agency','Ketibaan mengikut agensi')+'</h2><table>'+labels.map((l,i)=>'<tr><td>'+l+'</td><td>'+ (rr.length?fmt(values[i]):'—')+'</td></tr>').join('')+'</table><small>Source: Department of Tourism, Culture & Arts, Labuan Corporation · Draft</small></section>';
+ left.innerHTML='<section><h2>'+t('Arrival trends','Trend ketibaan')+' · V52 DEMO</h2><svg viewBox="0 0 660 220" style="width:100%;height:auto" role="img" aria-label="Monthly arrivals">'+months.map((name,i)=>{const v=demoRows[i]?sum(demoRows[i]):null,x=35+i*51;return (v===null?'<rect x="'+x+'" y="25" width="30" height="165" fill="none" stroke="#8998a8" stroke-dasharray="4 4"/>':'<rect x="'+x+'" y="'+(190-v/120000*165)+'" width="30" height="'+v/120000*165+'" rx="4" fill="#16a89d" opacity="'+(m<0||m===i?1:.3)+'"><title>'+fmt(v)+'</title></rect>')+'<text x="'+(x+15)+'" y="207" text-anchor="middle" font-size="11" fill="currentColor">'+name+'</text>'}).join('')+'</svg><small>Nov / Dec: pending confirmation</small></section><section><h2>'+t('Arrival by agency','Ketibaan mengikut agensi')+'</h2><table>'+labels.map((l,i)=>'<tr><td>'+l+'</td><td>'+ (rr.length?fmt(values[i]):'—')+'</td></tr>').join('')+'</table><small>Source: Department of Tourism, Culture & Arts, Labuan Corporation · Draft</small></section>';
  const rank=document.querySelector('.overview-grid > section');if(rank){rank.querySelector('h2').textContent='Top 10 Countries';rank.querySelector('h2').insertAdjacentHTML('afterend','<p class="data-note">Existing Immigration country data · separate source</p>');}
- $('heading').textContent='Overview · V51 DEMO';
+ $('heading').textContent='Overview · V52 DEMO';
 };
 setupTheme();setupNavigation();render();</script><script>
 (function(){
@@ -748,21 +748,24 @@ $('month').onchange=render;$('lang').onchange=render;applyPalette();
 })();
 </script><script>
 (function(){
-let department=0,tableMode=false;
+let department=4,tableMode=false,tableScope=4;
 const groups=[
  ['Marine Department','Jabatan Laut','JABATAN LAUT MALAYSIA WILAYAH LABUAN','ferry',['Labuan – Menumbok – Labuan','Labuan – Muara – Labuan']],
  ['LDA Labuan','LDA Labuan','LDA LABUAN (HOLDINGS) SDN. BHD.','ferry',['Brunei','Sarawak · Limbang, Lawas','Sabah · Kota Kinabalu, Menumbok']],
  ['Immigration Ferry','Imigresen Feri','JABATAN IMIGRESEN WILAYAH PERSEKUTUAN LABUAN','ferry',['Immigration Ferry Terminal · Ferry Express / Speed Boat']],
- ['Immigration Airport','Imigresen Lapangan Terbang','JABATAN IMIGRESEN WILAYAH PERSEKUTUAN LABUAN','plane',['Labuan Airport']]
+ ['Immigration Airport','Imigresen Lapangan Terbang','JABATAN IMIGRESEN WILAYAH PERSEKUTUAN LABUAN','plane',['Labuan Airport']],
+ ['Immigration Combined','Gabungan Imigresen','JABATAN IMIGRESEN WILAYAH PERSEKUTUAN LABUAN','plane',['Labuan Airport','Immigration Ferry Terminal']]
 ];
 // Published immigration agency source: January–October 2026 only; null = not received.
 const immigrationMonthly={
  2:[[680,1498],[562,1511],[730,1718],[533,1302],[539,1676],[774,1576],[829,1236],[844,2129],[752,1268],[905,1427],null,null],
  3:[[19152,1312],[17073,1107],[20136,1102],[18972,1242],[17783,1386],[20158,1089],[16535,1019],[19330,1468],[20058,1355],[17274,1444],null,null]
 };
+immigrationMonthly[4]=immigrationMonthly[3].map((r,i)=>r&&immigrationMonthly[2][i]?[r[0]+immigrationMonthly[2][i][0],r[1]+immigrationMonthly[2][i][1]]:null);
 const prior=render;
-window.chooseDepartment=function(i){department=i;render();};
+window.chooseDepartment=function(i){department=i;tableScope=i;render();};
 window.toggleDeptTable=function(){tableMode=!tableMode;render();};
+window.chooseDeptTable=function(i){tableScope=i;tableMode=true;render();};
 function departmentPage(){
  const g=groups[department],air=department===3,color=air?'#3B82F6':'#F59E0B',
   dataset=immigrationMonthly[department]||null,m=+$('month').value,
@@ -773,7 +776,7 @@ function departmentPage(){
   total=domestic+international,
   format=v=>fmt(v),
   val=v=>dataset&&records.length?format(v):'—';
- $('heading').textContent=t('Data by Department · V51 DEMO','Data Mengikut Agensi · V51 DEMO');
+ $('heading').textContent=t('Data by Department · V52 DEMO','Data Mengikut Agensi · V52 DEMO');
  $('siteFooter').hidden=true;$('month').hidden=false;$('printReport').hidden=true;
  let cards=[[t('Total arrivals','Jumlah ketibaan'),val(total),''],
  [t('Domestic','Domestik'),val(domestic),'domestic'],
@@ -781,7 +784,7 @@ function departmentPage(){
  [air?t('By Air','Udara'):t('By Sea','Laut'),val(total),air?'air':'sea'],
  ...(department===0?[[t('Total vehicles','Jumlah kenderaan'),'—','']]:[])];
  const chart=()=>{
-  let max=dataset?Math.max(1,...records.map(r=>r[0]+r[1])):1;
+  let max=dataset?Math.max(1,...dataset.filter(Boolean).flat()):1;
   return '<svg viewBox="0 0 660 225" style="width:100%;height:auto" role="img" aria-label="Monthly arrival chart">'+
    [30,70,110,150,190].map(y=>'<path d="M20 '+y+'H640" stroke="currentColor" opacity=".12" stroke-dasharray="4 4"/>').join('')+
    months.map((name,i)=>{const r=dataset?.[i],x=20+i*52,highlight=m<0||m===i;
@@ -791,17 +794,26 @@ function departmentPage(){
      return bars+'<text x="'+(x+15)+'" y="210" text-anchor="middle" font-size="11" fill="currentColor">'+name+'</text>'}).join('')+
    (!dataset?'<text x="330" y="110" text-anchor="middle" fill="currentColor">'+t('Awaiting data','Menunggu data')+'</text>':'')+'</svg>';
  };
- const grid='<div class="dept-metrics">'+cards.map(a=>'<div class="card" data-data-kind="'+a[2]+'"><small>'+a[0]+'</small><strong>'+a[1]+'</strong></div>').join('')+'</div>';
- const table='<div class="dept-table"><table><thead><tr><th>'+t('Month','Bulan')+'</th><th style="color:#D946EF">'+t('Domestic','Domestik')+'</th><th style="color:#14B8A6">'+t('International','Antarabangsa')+'</th><th>'+t('Total','Jumlah')+'</th></tr></thead><tbody>'+
-   months.map((name,i)=>{let r=dataset?.[i];return '<tr><td>'+monthName(i)+'</td><td>'+(r?format(r[0]):'—')+'</td><td>'+(r?format(r[1]):'—')+'</td><td>'+(r?format(r[0]+r[1]):'—')+'</td></tr>'}).join('')+
-   '<tr><th>'+t('Total recorded','Jumlah direkod')+'</th><th>'+val(domestic)+'</th><th>'+val(international)+'</th><th>'+val(total)+'</th></tr></tbody></table></div>';
+ const routeTotal=i=>val(indexes.reduce((n,j)=>n+(immigrationMonthly[i][j]?.reduce((a,b)=>a+b,0)||0),0));
+ if(department===4)cards=[cards[0],cards[1],cards[2],[t('By Air','Udara'),routeTotal(3),'air'],[t('By Sea','Laut'),routeTotal(2),'sea']];
+ const icons={domestic:'users',international:'globe',air:'plane',sea:'ferry'};
+ const grid='<div class="dept-summary"><small>'+cards[0][0]+' · '+(m<0?'JAN–OCT 2026':monthName(m)+' 2026')+'</small><strong class="dept-big">'+cards[0][1]+'</strong><div class="dept-metrics">'+cards.slice(1).map(a=>'<div class="card" data-data-kind="'+a[2]+'">'+(icons[a[2]]?uiIcon(icons[a[2]]):'')+'<small>'+a[0]+'</small><strong>'+a[1]+'</strong><i class="dept-accent"></i></div>').join('')+'</div></div>';
+ const ratio=dataset&&total?'<div class="dept-ratio"><div class="dept-ratio-bar"><i style="width:'+domestic/total*100+'%;background:#D946EF"></i><i style="flex:1;background:#14B8A6"></i></div><div class="dept-ratio-label"><span style="color:#D946EF">'+t('Domestic','Domestik')+' · '+(domestic/total*100).toFixed(2)+'%</span><span style="color:#14B8A6">'+t('International','Antarabangsa')+' · '+(international/total*100).toFixed(2)+'%</span></div></div>':'';
+ const ranked=dataset?dataset.map((r,i)=>r?{i,v:r[0]+r[1]}:null).filter(Boolean).sort((a,b)=>b.v-a.v):[];
+ const extremes=ranked.length?'<div class="dept-extremes"><div><small>'+t('Highest','Tertinggi')+' · '+monthName(ranked[0].i)+'</small><strong>'+fmt(ranked[0].v)+'</strong></div><div><small>'+t('Lowest','Terendah')+' · '+monthName(ranked[ranked.length-1].i)+'</small><strong>'+fmt(ranked[ranked.length-1].v)+'</strong></div></div>':'';
+ const tableData=immigrationMonthly[tableScope]||dataset;
+ const tableTotals=tableData?tableData.filter(Boolean).reduce((a,r)=>[a[0]+r[0],a[1]+r[1]],[0,0]):null;
+ const tabs=dataset?'<div class="dept-table-tabs">'+[3,2,4].map(i=>'<button class="'+(tableScope===i?'active':'')+'" onclick="chooseDeptTable('+i+')">'+(i===3?'Airport':i===2?'Ferry':'Combined')+'</button>').join('')+'</div>':'';
+ const table=tabs+'<div class="dept-table"><table><thead><tr><th>'+t('Month','Bulan')+'</th><th style="color:#D946EF">'+t('Domestic','Domestik')+'</th><th style="color:#14B8A6">'+t('International','Antarabangsa')+'</th><th>'+t('Total','Jumlah')+'</th></tr></thead><tbody>'+
+   months.map((name,i)=>{let r=tableData?.[i];return '<tr><td>'+monthName(i)+'</td><td class="'+(r?'':'missing')+'">'+(r?format(r[0]):'—')+'</td><td class="'+(r?'':'missing')+'">'+(r?format(r[1]):'—')+'</td><td class="'+(r?'':'missing')+'">'+(r?format(r[0]+r[1]):'—')+'</td></tr>'}).join('')+
+   '<tr><th>'+t('Total recorded','Jumlah direkod')+'</th><th>'+(tableTotals?fmt(tableTotals[0]):'—')+'</th><th>'+(tableTotals?fmt(tableTotals[1]):'—')+'</th><th>'+(tableTotals?fmt(tableTotals[0]+tableTotals[1]):'—')+'</th></tr></tbody></table></div>';
  const status=dataset?t('Data recorded: January–October 2026 · November–December pending','Data direkod: Januari–Oktober 2026 · November–Disember belum diterima'):t('Awaiting department data','Menunggu data agensi');
  $('content').innerHTML='<div class="dept-options">'+groups.map((a,i)=>'<button class="'+(i===department?'active':'')+'" onclick="chooseDepartment('+i+')">'+uiIcon(a[3])+'<strong>'+t(a[0],a[1])+'</strong></button>').join('')+'</div>'+
-  '<section><h2>'+g[2]+'</h2><p>'+status+'</p>'+grid+'</section>'+
+  '<section><h2>'+g[2]+'</h2><p>'+status+'</p>'+grid+ratio+'</section>'+
   '<section><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>'+t('Monthly arrivals','Ketibaan bulanan')+'</h2><button onclick="toggleDeptTable()">'+(tableMode?t('Chart','Graf'):t('Table','Jadual'))+'</button></div>'+
-  (tableMode?table:chart())+
+  (tableMode?table:chart()+extremes)+
   '<p style="display:flex;gap:18px;flex-wrap:wrap"><span style="color:#D946EF">● '+t('Domestic','Domestik')+'</span><span style="color:#14B8A6">● '+t('International','Antarabangsa')+'</span></p></section>'+
-  '<section><h2>'+t('Arrival routes','Laluan ketibaan')+'</h2>'+g[4].map(r=>'<div class="dept-route"><span style="color:'+color+'">'+uiIcon(g[3])+'</span><span>'+r+'</span><strong>'+(dataset?val(total):'—')+'</strong></div>').join('')+'</section>'+
+  '<section><h2>'+t('Arrival routes','Laluan ketibaan')+'</h2>'+g[4].map((r,i)=>'<div class="dept-route"><span style="color:'+color+'">'+uiIcon(g[3])+'</span><span>'+r+'</span><strong>'+(department===4?routeTotal(i===0?3:2):dataset?val(total):'—')+'</strong></div>').join('')+'</section>'+
   '<p class="data-note">'+(dataset?t('Source: Federal Territory of Labuan Immigration Department · 2026 monthly arrival table. November and December blanks are not zero.','Sumber: Jabatan Imigresen Wilayah Persekutuan Labuan · Jadual ketibaan bulanan 2026. Ruangan November dan Disember yang kosong bukan sifar.'):t('Source pending','Sumber belum diterima'))+'</p>';
 }
 render=function(){if(page===7){const saved=page;page=6;prior();page=saved;departmentPage();}else{$('printReport').hidden=false;prior();}const nav=$('nav');const b=document.createElement('button');b.className=page===7?'active':'';b.innerHTML=uiIcon('reports')+'<span>'+t('Departments','Agensi')+'</span>';b.onclick=()=>go(7);nav.insertBefore(b,nav.children[1]||null);};

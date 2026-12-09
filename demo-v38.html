@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" data-theme="night" data-menu="closed"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LBNstatistics · V122 DEMO</title><style>
+<!doctype html><html lang="en" data-theme="night" data-menu="closed"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LBNstatistics · V123 DEMO</title><style>
 *{box-sizing:border-box}body{margin:0;font:15px system-ui;color:#142d43;background:#f3f6fa}aside{position:fixed;width:240px;height:100vh;background:#102b46;color:white;padding:28px 18px}h1{font-size:27px;margin:0}small{color:#8194a6}aside small{color:#a9c3d7}nav{margin-top:35px}button,select,input{font:inherit;padding:10px 13px;border:1px solid #dbe3eb;border-radius:8px;background:white;color:inherit}nav button{display:block;width:100%;text-align:left;background:transparent;color:#d8e6ef;border:0;margin:6px 0;cursor:pointer}nav button.active,nav button:hover{background:#244660;color:white}main{margin-left:240px;padding:28px 34px;max-width:1700px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.filters{display:flex;gap:8px;flex-wrap:wrap}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:24px 0}.card,section{background:white;border:1px solid #e0e7ee;border-radius:14px;padding:20px}.card strong{display:block;font-size:32px;margin:10px 0}.grid{display:grid;grid-template-columns:2fr 1fr;gap:16px}section{margin-bottom:16px;overflow:auto}h2{font-size:18px;margin:0 0 16px}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:11px;border-bottom:1px solid #edf1f5}th{font-size:12px;color:#64788a} .bar{height:8px;background:#16a89d;border-radius:5px}.muted{color:#64788a}.notice{background:#fff6df;padding:12px;border-radius:8px;margin:12px 0}svg{width:100%;height:auto} @media(max-width:900px){aside{position:static;width:100%;height:auto;padding:16px}nav{display:flex;overflow:auto;margin-top:12px}nav button{white-space:nowrap;width:auto}main{margin:0;padding:16px}.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}@media(max-width:420px){.card strong{font-size:24px}.card{padding:12px}} .country-label{display:flex;gap:.55rem;align-items:center;min-width:0;margin-bottom:.28rem}.country-label img{width:24px;height:16px;object-fit:contain;flex:none;border-radius:2px;box-shadow:0 0 0 1px #142d4323}.country-label span{overflow-wrap:anywhere}
 .country-corporate{padding:0;overflow:hidden;border-radius:12px;border-color:#d9e3ed}
 .country-corporate .country-top{padding:18px 22px 15px;border-top:3px solid #187e82;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -746,43 +746,70 @@ function reportNumber(values){
 }
 function reportText(value){return String(value).replace(/[&<>]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch]));}
 function fullReport(){
- const bmLabels=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
- const titles=bm()?bmLabels:months;
- const all=months.map((_,i)=>i),totalLabel=t('Total','Jumlah');
+ const monthIds=months.map((_,i)=>i);
+ const totalLabel=t('TOTAL','JUMLAH');
+ const dom=t('DOMESTIC','DOMESTIK'),intl=t('INTERNATIONAL','ANTARABANGSA');
+ const air=t('BY AIR','MELALUI UDARA'),sea=t('BY SEA','MELALUI LAUT');
  const ferry=t('Ferry Terminal','Terminal Feri'),airport=t('Airport','Lapangan Terbang');
- const dom=t('Domestic','Domestik'),intl=t('International','Antarabangsa');
- const month=t('Month','Bulan'),country=t('Country','Negara');
- const sumCell=list=>'<td>'+reportNumber(list)+'</td>';
- const hcol=value=>'<th scope="col">'+value+'</th>';
- const hrow=value=>'<th scope="row">'+reportText(value)+'</th>';
- const monthRows=all.map(i=>'<tr>'+hrow(titles[i])+
-  [...original[0][i],...original[1][i]].map(v=>sumCell([v])).join('')+
-  sumCell([...original[0][i],...original[1][i]])+'</tr>').join('');
- const totals=[0,1].flatMap(r=>[0,1].map(k=>all.map(i=>original[r][i][k])));
- const totalRow='<tr class="report-total">'+hrow(totalLabel)+totals.map(sumCell).join('')+sumCell(totals.flat())+'</tr>';
- const monthly='<section class="report-monthly"><h2>'+t('Monthly arrivals by entry point','Ketibaan bulanan mengikut pintu masuk')+'</h2>'+
-  '<table><colgroup><col class="month-name"><col span="5"></colgroup><thead><tr><th scope="col" rowspan="2">'+month+
-  '</th><th scope="colgroup" colspan="2">'+ferry+'</th><th scope="colgroup" colspan="2">'+airport+'</th>'+
-  '<th scope="col" rowspan="2">'+totalLabel+'</th></tr><tr>'+[dom,intl,dom,intl].map(hcol).join('')+
-  '</tr></thead><tbody>'+monthRows+totalRow+'</tbody></table></section>';
+ const th=(value,extra='')=>'<th'+(extra?' '+extra:'')+'>'+value+'</th>';
+ const td=(value)=>'<td>'+(value==null?'—':fmt(value))+'</td>';
+ const totals=Array.from({length:8},(_,k)=>sum(demoRows.map(row=>row[k])));
+ const domestic=sum(totals.slice(0,4)),international=sum(totals.slice(4));
+ const domesticSea=sum(totals.slice(1,4)),internationalSea=sum(totals.slice(5));
+ const seaTotal=domesticSea+internationalSea,airTotal=totals[0]+totals[4];
+ const grand=domestic+international;
+ const monthRows=monthIds.map(i=>{
+   const row=demoRows[i];
+   return '<tr'+(row?'':' class="report-missing"')+'>'+th(monthName(i),'scope="row"')+(row?row.map(td).join('')+td(sum(row)):Array(9).fill('<td>—</td>').join(''))+'</tr>';
+ }).join('');
+ const totalRow='<tr class="report-total">'+th(t('TOTAL BY AGENCY','JUMLAH MENGIKUT AGENSI'),'scope="row"')+totals.map(td).join('')+td(grand)+'</tr>';
+ const grouping1='<tr><th rowspan="3" scope="col">'+t('MONTH','BULAN')+'</th><th colspan="4" scope="colgroup">'+dom+'</th><th colspan="4" scope="colgroup">'+intl+'</th><th rowspan="3" scope="col">'+totalLabel+'</th></tr>';
+ const grouping2='<tr>'+th(air)+th(sea,'colspan="3"')+th(air)+th(sea,'colspan="3"')+'</tr>';
+ const headers=[
+  t('IMMIGRATION AIRPORT','IMIGRESEN LAPANGAN TERBANG'),
+  t('MARINE DEPARTMENT','JABATAN LAUT'),
+  'LDA',
+  t('IMMIGRATION (FROM BRUNEI)','IMIGRESEN (DARI BRUNEI)'),
+  t('IMMIGRATION AIRPORT','IMIGRESEN LAPANGAN TERBANG'),
+  t('MARINE DEPARTMENT','JABATAN LAUT'),
+  t('LDA (SABAH & SARAWAK)','LDA (SABAH & SARAWAK)'),
+  t('IMMIGRATION (FROM BRUNEI)','IMIGRESEN (DARI BRUNEI)')
+ ];
+ const grouping3='<tr>'+headers.map(k=>th(k)).join('')+'</tr>';
+ const modeRow='<tr class="report-group-total">'+th(t('BY MODE','MENGIKUT MOD'),'scope="row"')+td(totals[0])+'<td colspan="3">'+fmt(domesticSea)+'</td>'+td(totals[4])+'<td colspan="3">'+fmt(internationalSea)+'</td>'+td(grand)+'</tr>';
+ const demographicRow='<tr class="report-group-total">'+th(t('BY DEMOGRAPHY','MENGIKUT DEMOGRAFI'),'scope="row"')+'<td colspan="4">'+fmt(domestic)+'</td><td colspan="4">'+fmt(international)+'</td>'+td(grand)+'</tr>';
+ const kpi=(label,value)=>'<div class="report-stat"><small>'+label+'</small><strong>'+fmt(value)+'</strong></div>';
+ const summary='<div class="report-kpis">'+kpi(t('TOTAL ARRIVALS','JUMLAH KETIBAAN'),grand)+kpi(dom,domestic)+kpi(intl,international)+kpi(sea,seaTotal)+kpi(air,airTotal)+'</div>';
+ const monthly='<section class="report-monthly report-all-agencies"><h2>'+t('Arrivals by demography, transportation and agency','Ketibaan mengikut demografi, pengangkutan dan agensi')+'</h2>'+
+  '<table class="report-matrix"><colgroup><col style="width:13%"><col span="8" style="width:9.25%"><col style="width:13%"></colgroup><thead>'+
+  grouping1+grouping2+grouping3+'</thead><tbody>'+monthRows+totalRow+modeRow+demographicRow+'</tbody></table></section>';
+ const extra='<section class="report-composition"><h2>'+t('Transport totals','Jumlah mengikut mod pengangkutan')+'</h2><div class="report-transport">'+
+  kpi(t('DOMESTIC · AIR','DOMESTIK · UDARA'),totals[0])+kpi(t('DOMESTIC · SEA','DOMESTIK · LAUT'),domesticSea)+
+  kpi(t('INTERNATIONAL · AIR','ANTARABANGSA · UDARA'),totals[4])+kpi(t('INTERNATIONAL · SEA','ANTARABANGSA · LAUT'),internationalSea)+'</div></section>';
  function countriesTable(route,name){
-  const rows=[...countries].sort((a,b)=>a[0].localeCompare(b[0])).map(row=>{
-   const seq=row[route+1];
-   return '<tr>'+hrow(row[0])+seq.map(v=>sumCell([v])).join('')+sumCell(seq)+'</tr>';
-  }).join('');
-  const seq=all.map(i=>countries.map(row=>row[route+1][i]));
-  const end='<tr class="report-total">'+hrow(t('Total in country records','Jumlah dalam rekod negara'))+
-   seq.map(sumCell).join('')+sumCell(seq.flat())+'</tr>';
-  return '<section class="report-country"><h2>'+t('Country breakdown','Pecahan negara')+' · '+name+'</h2>'+
-   '<p class="report-note">'+t('January–December 2026 · Country records (Excel Sheet 3)','Januari–Disember 2026 · Rekod negara (Helaian 3 Excel)')+'</p>'+
-   '<table><colgroup><col class="country-name"><col span="13"></colgroup><thead><tr>'+[country,...titles,totalLabel].map(hcol).join('')+
-   '</tr></thead><tbody>'+rows+end+'</tbody></table></section>';
+   const titles=bm()?['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis']:months;
+   const entries=[...countries].sort((a,b)=>a[0].localeCompare(b[0]));
+   const countryRows=entries.map(row=>{
+     const seq=row[route+1];
+     return '<tr>'+th(reportText(row[0]),'scope="row"')+seq.map(v=>'<td>'+(v==null?'—':fmt(v))+'</td>').join('')+
+       '<td>'+reportNumber(seq)+'</td></tr>';
+   }).join('');
+   const seq=monthIds.map(i=>entries.map(row=>row[route+1][i]));
+   const totalRow='<tr class="report-total">'+th(t('COUNTRY RECORD TOTAL','JUMLAH REKOD NEGARA'),'scope="row"')+
+     seq.map(values=>'<td>'+reportNumber(values)+'</td>').join('')+'<td>'+reportNumber(seq.flat())+'</td></tr>';
+   return '<section class="report-country"><h2>'+t('Country breakdown · Immigration only','Pecahan negara · Imigresen sahaja')+' · '+name+'</h2>'+
+    '<p class="report-note">'+t('Country-level records from Excel Sheet 3. Not the total for all agencies.','Rekod mengikut negara daripada Helaian 3 Excel. Bukan jumlah semua agensi.')+'</p>'+
+    '<table><colgroup><col class="country-name"><col span="13"></colgroup><thead><tr>'+
+     [t('Country','Negara'),...titles,totalLabel].map(v=>th(v,'scope="col"')).join('')+'</tr></thead><tbody>'+
+     countryRows+totalRow+'</tbody></table></section>';
  }
- const header='<header class="report-head"><h1>PL Statistics</h1><h2>'+t('Immigration arrivals report · WP Labuan','Laporan ketibaan Imigresen · WP Labuan')+'</h2>'+
-  '<p class="report-meta">'+t('January–December 2026 · Immigration Airport and Ferry','Januari–Disember 2026 · Lapangan Terbang dan Feri Imigresen')+'</p></header>';
- const note='<p class="report-note">'+t('— No record. The report is not affected by the dashboard filter.','— Tiada rekod. Laporan ini tidak mengikut penapis paparan.')+'</p>';
- const credit='<p class="report-disclaimer">'+t('Source: Labuan immigration statistics, Excel 2026. Country totals refer to Sheet 3 and are separate from the monthly arrivals totals.','Sumber: Statistik Imigresen Labuan, Excel 2026. Jumlah rekod negara merujuk Helaian 3 dan berasingan daripada jumlah ketibaan bulanan.')+'</p>';
- return header+monthly+note+credit+countriesTable(0,ferry)+countriesTable(1,airport);
+ const header='<header class="report-head"><h1>LBNstatistics</h1><h2>'+
+  t('DATA OF VISITORS AND TOURISTS ARRIVAL FOR THE YEAR 2026','DATA KETIBAAN PELAWAT DAN PELANCONG BAGI TAHUN 2026')+
+  '</h2><p class="report-meta">'+t('Labuan · All Agencies · January–October recorded','Labuan · Semua Agensi · Rekod Januari–Oktober')+
+  '</p></header>';
+ const footnote='<p class="report-note">'+t('— November and December are not recorded in this summary, not zero. Figures reflect the current dashboard dataset.','— November dan Disember belum direkod dalam ringkasan ini, bukan sifar. Angka berdasarkan data dashboard semasa.')+'</p>';
+ const source='<p class="report-disclaimer">'+t('Source: LBNstatistics 2026 dashboard (All Agencies dataset). Country appendices: Immigration Excel Sheet 3, separate from all-agencies totals. DEMO data; not independently verified.','Sumber: Dashboard LBNstatistics 2026 (data Semua Agensi). Lampiran negara: Helaian 3 Excel Imigresen, berasingan daripada jumlah semua agensi. Data DEMO; belum disahkan secara bebas.')+'</p>';
+ return header+summary+monthly+extra+footnote+source+countriesTable(0,ferry)+countriesTable(1,airport);
 }
 let menuViewport;
 function updateNavigationLabel(){
@@ -891,7 +918,7 @@ render=function(){
  originalRender();
  if(page!==0)return;
  if(overviewScope==='immigration'){
-  $('heading').textContent=t('Overview · V122 DEMO','Ringkasan · V122 DEMO');
+  $('heading').textContent=t('Overview · V123 DEMO','Ringkasan · V123 DEMO');
   const m=+$('month').value,ids=m<0?months.map((_,i)=>i):[m],valid=ids.some(i=>[0,1].some(r=>data[r][i].some(v=>v!=null))),d=sum([0,1].flatMap(r=>ids.map(i=>data[r][i][0]))),n=sum([0,1].flatMap(r=>ids.map(i=>data[r][i][1]))),sea=sum(ids.map(i=>sum(data[0][i]))),air=sum(ids.map(i=>sum(data[1][i])));document.querySelector('.overview-grid .arrival-panel')?.insertAdjacentHTML('beforeend',arrivalComposition(d,n,sea,air,valid,m));overviewScopeControl();return;
  }
  const m=+$('month').value, rr=m<0?demoRows:demoRows.slice(m,m+1), s=Array.from({length:8},(_,i)=>sum(rr.map(r=>r[i]))), d=sum(s.slice(0,4)), n=sum(s.slice(4)), a=s[0]+s[4], total=d+n;
@@ -920,7 +947,7 @@ render=function(){
  left.insertAdjacentHTML('beforeend',agencyMonthlyRecords(m));
 
  const rank=document.querySelector('.overview-grid > section');if(rank){const heading=rank.querySelector('h2');const countryIds=months.map((_,i)=>i);const foreignCodes=new Set();let countryRecorded=false;for(const [name,sea,air] of countries){if(countryIds.some(i=>sea[i]!=null||air[i]!=null))countryRecorded=true;const code=countryCodes[name];if(code&&code!=='-'&&!['MY','MYS'].includes(String(code).toUpperCase())&&!/^(MALAYSIA|MALAYSIAN)$/i.test(name.trim())&&!isGroupedCountry(name)&&countryIds.some(i=>sea[i]>0||air[i]>0))foreignCodes.add(String(code).toUpperCase());}const count=countryRecorded?foreignCodes.size:'—';heading.insertAdjacentHTML('beforebegin','<div class="overview-country-count"><span class="occ-icon">'+uiIcon('globe')+'</span><div><small>'+t('Countries with Arrivals','Negara dengan Ketibaan')+' · 2026</small><strong>'+count+'</strong></div></div>');}
- $('heading').textContent=t('Overview · V122 DEMO','Ringkasan · V122 DEMO');
+ $('heading').textContent=t('Overview · V123 DEMO','Ringkasan · V123 DEMO');
  overviewScopeControl();
 };
 setupTheme();setupNavigation();render();</script><script>
@@ -964,7 +991,7 @@ window.selectMarineRoute=function(i){marineRoute=i;render();};window.selectMarin
 function departmentPage(){
  if(department===0){
 const m=+$('month').value, rows=marineMenumbok.map((r,i)=>marineRoute===1?r:marineRoute===2?marineMuara[i]:[r[0]+marineMuara[i][0],r[1]+marineMuara[i][1]]),selected=m<0?rows:rows.slice(m,m+1), totals=selected.reduce((s,r)=>[s[0]+r[0],s[1]+r[1]],[0,0]), c=marineRoute===1?'#D946EF':marineRoute===2?'#14B8A6':'#F59E0B',max=Math.max(...rows.map(r=>r[marineMetric])),fmtMissing=v=>selected.length?fmt(v):'—';
-$('heading').textContent=t('Data by Department · V122 DEMO','Data Mengikut Agensi · V122 DEMO');$('siteFooter').hidden=true;$('month').hidden=false;$('printReport').hidden=true;
+$('heading').textContent=t('Data by Department · V123 DEMO','Data Mengikut Agensi · V123 DEMO');$('siteFooter').hidden=true;$('month').hidden=false;$('printReport').hidden=true;
 const nav='<div class="dept-options">'+groups.map((a,i)=>'<button class="'+(i===department?'active':'')+'" onclick="chooseDepartment('+i+')">'+uiIcon(a[3])+'<strong>'+t(a[0],a[1])+'</strong></button>').join('')+'</div>';
 const tabs='<div class="dept-table-tabs">'+[t('All','Semua'),'Menumbok (Ro-Ro)','Muara'].map((r,i)=>'<button class="'+(marineRoute===i?'active':'')+'" onclick="selectMarineRoute('+i+')">'+r+'</button>').join('')+'</div>';
 const chart='<svg viewBox="0 0 660 225" style="width:100%;height:auto">'+[30,70,110,150,190].map(y=>'<path d="M20 '+y+'H640" stroke="currentColor" opacity=".15" stroke-dasharray="4 4"/>').join('')+months.map((n,i)=>{let x=20+i*52,r=rows[i];return (r?'<rect x="'+x+'" y="'+(190-r[marineMetric]/max*155)+'" width="30" height="'+r[marineMetric]/max*155+'" fill="'+c+'" rx="4"><title>'+n+' '+fmt(r[marineMetric])+'</title></rect>':'<rect x="'+x+'" y="35" width="30" height="155" fill="none" stroke="currentColor" opacity=".3" stroke-dasharray="4 4"/>')+'<text x="'+(x+15)+'" y="210" text-anchor="middle" font-size="11" fill="currentColor">'+n+'</text>'}).join('')+'</svg>';
@@ -983,7 +1010,7 @@ const g=groups[department],air=department===3,color=air?'#3B82F6':'#F59E0B',
   total=domestic+international,
   format=v=>fmt(v),
   val=v=>dataset&&records.length?format(v):'—';
- $('heading').textContent=t('Data by Department · V122 DEMO','Data Mengikut Agensi · V122 DEMO');
+ $('heading').textContent=t('Data by Department · V123 DEMO','Data Mengikut Agensi · V123 DEMO');
  $('siteFooter').hidden=true;$('month').hidden=false;$('printReport').hidden=true;
  let cards=[[t('Total arrivals','Jumlah ketibaan'),val(total),''],
  [t('Domestic','Domestik'),val(domestic),'domestic'],
@@ -1289,4 +1316,31 @@ html body .country-map .arrival-mode button[data-world-mode][aria-pressed="false
 .country-stat-mini>strong{font-size:clamp(16px,1.7vw,23px);font-variant-numeric:tabular-nums}
 @media(max-width:850px){.country-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.country-stat-winner{grid-column:1/-1}}
 @media(max-width:460px){.country-stat-grid{gap:7px}.country-stat-card{padding:10px}.country-stat-winner-content{min-height:70px}.country-stat-mini-country{font-size:.7rem}}
-</style><style id="v122-print-icon">#printReport[hidden]{display:none!important}#printReport{width:40px;height:40px;padding:0;flex:none}#printReport svg{width:20px;height:20px}</style></html>
+</style><style id="v122-print-icon">#printReport[hidden]{display:none!important}#printReport{width:40px;height:40px;padding:0;flex:none}#printReport svg{width:20px;height:20px}</style><style id="v123-print-all-agencies">
+@page{size:A3 landscape;margin:12mm}
+@media print{
+ .print-sheet .report-head{border-bottom:1pt solid #cbd5e1;margin-bottom:4mm;padding-bottom:3mm}
+ .print-sheet .report-head h1{font-size:14pt;color:#0f8b84!important}
+ .print-sheet .report-head h2{font-size:17pt;color:#142d43!important;line-height:1.3;margin:2mm 0}
+ .print-sheet .report-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2.5mm;margin:4mm 0 5mm}
+ .print-sheet .report-kpis .report-stat{background:#f2f7f9!important;border:1px solid #e1ebed;border-radius:2mm;padding:3mm}
+ .print-sheet .report-kpis small,.print-sheet .report-transport small{display:block;color:#51677c!important;font-size:7.8pt;letter-spacing:.02em}
+ .print-sheet .report-kpis strong{display:block;color:#15364a!important;font-size:16pt;margin-top:1.5mm;font-variant-numeric:tabular-nums}
+ .print-sheet .report-monthly h2,.print-sheet .report-composition h2{font-size:11pt;color:#142d43!important}
+ .print-sheet .report-matrix{table-layout:fixed;width:100%}
+ .print-sheet .report-matrix :is(th,td){text-align:right!important;font-size:7.7pt;padding:1.6mm 1.1mm!important;line-height:1.15;white-space:normal;overflow-wrap:break-word}
+ .print-sheet .report-matrix :is(th,td):first-child{text-align:left!important}
+ .print-sheet .report-matrix thead th{text-align:center!important;font-weight:750;background:#eaf1f5!important;vertical-align:middle;color:#142d43!important}
+ .print-sheet .report-matrix tbody tr:nth-child(even):not(.report-total):not(.report-group-total) :is(th,td){background:#f5f8fa!important}
+ .print-sheet .report-matrix .report-missing :is(th,td){color:#64748b!important}
+ .print-sheet .report-matrix .report-total :is(th,td){background:#e4f3f0!important;font-weight:800}
+ .print-sheet .report-matrix .report-group-total :is(th,td){background:#f1f5f9!important;font-weight:750}
+ .print-sheet .report-composition{margin-top:4mm}
+ .print-sheet .report-transport{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4mm;margin:2mm 0}
+ .print-sheet .report-transport .report-stat{padding:1mm 0}
+ .print-sheet .report-transport strong{display:block;font-size:13pt;color:#142d43!important;margin-top:1mm;font-variant-numeric:tabular-nums}
+ .print-sheet .report-note,.print-sheet .report-disclaimer{font-size:7.5pt;margin-top:2mm}
+ .print-sheet .report-country h2{font-size:12pt}
+ .print-sheet .report-country :is(th,td){font-size:7.2pt;padding:1.25mm .8mm}
+}
+</style></html>

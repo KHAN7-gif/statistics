@@ -1052,7 +1052,7 @@ function departmentPage(){
 const m=+$('month').value, rows=marineMenumbok.map((r,i)=>marineRoute===1?r:marineRoute===2?marineMuara[i]:[r[0]+marineMuara[i][0],r[1]+marineMuara[i][1]]),selected=m<0?rows:rows.slice(m,m+1), totals=selected.reduce((s,r)=>[s[0]+r[0],s[1]+r[1]],[0,0]), c=marineRoute===1?'#D946EF':marineRoute===2?'#14B8A6':'#F59E0B',max=Math.max(...rows.map(r=>r[marineMetric])),fmtMissing=v=>selected.length?fmt(v):'—';
 $('heading').textContent=t('Data by Department','Data Mengikut Agensi');$('siteFooter').hidden=true;$('month').hidden=false;$('printReport').hidden=true;
 const nav='<div class="dept-options">'+groups.map((a,i)=>'<button class="'+(i===department?'active':'')+'" onclick="chooseDepartment('+i+')">'+uiIcon(a[3])+'<strong>'+t(a[0],a[1])+'</strong></button>').join('')+'</div>';
-const tabs='<div class="agency-modes marine-scope" role="group" aria-label="'+t('Marine routes','Laluan Jabatan Laut')+'">'+[[t('All','Semua'),'reports'],['Menumbok (Ro-Ro)','ferry'],['Muara','ferry']].map(([name,icon],i)=>'<button type="button" id="marine-scope-'+i+'" aria-pressed="'+String(marineRoute===i)+'" onclick="selectMarineRoute('+i+')">'+uiIcon(icon)+'<span>'+name+'</span></button>').join('')+'</div>';
+const tabs='<div class="agency-modes marine-scope department-scope" role="group" aria-label="'+t('Marine routes','Laluan Jabatan Laut')+'">'+[[t('All','Semua'),'reports'],['Menumbok (Ro-Ro)','ferry'],['Muara','ferry']].map(([name,icon],i)=>'<button type="button" id="marine-scope-'+i+'" aria-pressed="'+String(marineRoute===i)+'" onclick="selectMarineRoute('+i+')">'+uiIcon(icon)+'<span>'+name+'</span></button>').join('')+'</div>';
 const chart='<svg data-marine-monthly viewBox="0 0 660 225" style="width:100%;height:auto">'+[30,70,110,150,190].map(y=>'<path d="M20 '+y+'H640" stroke="currentColor" opacity=".15" stroke-dasharray="4 4"/>').join('')+months.map((n,i)=>{let x=20+i*52,r=rows[i];return (r?'<rect x="'+x+'" y="'+(190-r[marineMetric]/max*155)+'" width="30" height="'+r[marineMetric]/max*155+'" fill="'+c+'" rx="4" data-month="'+monthName(i)+'" data-value="'+fmt(r[marineMetric])+'"><title>'+n+' '+fmt(r[marineMetric])+'</title></rect>':'<rect x="'+x+'" y="35" width="30" height="155" fill="none" stroke="currentColor" opacity=".3" stroke-dasharray="4 4"/>')+'<text x="'+(x+15)+'" y="210" text-anchor="middle" font-size="11" fill="currentColor">'+n+'</text>'}).join('')+'</svg>';
 const firstLabel=marineRoute===1?t('Passengers without vehicles','Penumpang tanpa kenderaan'):marineRoute===0?t('Passengers (source label)','Penumpang (label sumber)'):t('Passengers','Penumpang');
 const secondLabel=marineRoute===1?t('Passengers with vehicles','Penumpang bersama kenderaan'):marineRoute===0?t('Vehicles (source label)','Kenderaan (label sumber)'):t('Vehicles (source label)','Kenderaan (label sumber)');
@@ -1137,7 +1137,7 @@ function deptNavigation(){
  root.append(choices);
  if(current===4){
   const modes=document.createElement('div');
-  modes.className='agency-modes';
+  modes.className='agency-modes department-scope immigration-scope';
   modes.setAttribute('role','group');
   modes.setAttribute('aria-label',t('Immigration entry points','Pintu masuk Imigresen'));
   for(const [i,icon,name] of [[4,'reports',t('All','Semua')],[3,'plane',t('Airport','Lapangan Terbang')],[2,'ferry',t('Ferry','Feri')]]){
@@ -1148,12 +1148,14 @@ function deptNavigation(){
    b.onclick=()=>{if(i!==department){chooseDepartment(i);$(b.id)?.focus({preventScroll:true});}};
    modes.append(b);
   }
-  root.append(modes);
+  const panel=$('content').querySelector('section.marine-overview');
+  const summary=panel?.querySelector('.dept-summary');
+  if(summary)summary.before(modes);else root.append(modes);
   if(department===4){
    const note=document.createElement('p');
    note.className='agency-mode-note';
    note.textContent=t('All includes Labuan Airport and the Immigration Ferry Terminal only.','Semua merangkumi Lapangan Terbang Labuan dan Terminal Feri Imigresen sahaja.');
-   root.append(note);
+   if(summary)summary.before(note);else root.append(note);
   }
  }
  $('content').prepend(root);
@@ -1662,4 +1664,11 @@ $('month').onchange=render;$('lang').onchange=render;render();
 #content.agency-page .marine-overview .dept-ratio{max-inline-size:58rem}
 #content .agency-chart-legend{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;align-self:center;font-size:.8rem}
 @media(max-width:550px){#content.agency-page .marine-overview .agency-summary-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style><style id="v152-immigration-inline-tabs">
+#content.agency-page .department-scope{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:6px;margin:12px 0 14px}
+#content.agency-page .department-scope button{display:inline-flex;flex:0 0 auto;flex-direction:row;align-items:center;justify-content:center;gap:5px;width:auto;min-height:38px;padding:6px 10px;white-space:nowrap}
+#content.agency-page .department-scope button svg{display:block;width:17px;height:17px;flex:0 0 17px}
+#content.agency-page .department-scope button:focus-visible{outline:2px solid var(--ui-active);outline-offset:2px}
+#content.agency-page .immigration-scope+.agency-mode-note{margin:-6px 0 14px}
+@media(max-width:550px){#content.agency-page .department-scope button{gap:4px;padding-inline:7px;font-size:.76rem;min-height:44px}}
 </style></html>

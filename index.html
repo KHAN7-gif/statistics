@@ -923,7 +923,7 @@ function appendAgencyArrivalSummary(){
  $('content').append(box);
 }
 const originalRender=render;
-let overviewScope='agencies', goalIntroPlayed=false, goalStartQueued=false;
+const overviewScope='agencies';let goalIntroPlayed=false, goalStartQueued=false;
 function animateGoalProgress(cardBox,yearTotal,target){
  if(goalIntroPlayed||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||!window.requestAnimationFrame)return;
  cardBox.querySelector('.kpi-goal-count').textContent=fmt(0);
@@ -949,26 +949,12 @@ function arrivalComposition(d,n,sea,air,valid,m){
  const cards=items.map(([title,x,y,l1,l2,c1,c2])=>{const total=x+y,p=total?100*x/total:0,q=total?100*y/total:0;const pct=v=>valid&&total?v.toFixed(1)+'%':'—';const legend=(label,v,share,c)=>'<div class="ac-legend"><i style="background:'+c+'"></i><span>'+label+'</span><strong>'+ (valid?fmt(v):'—')+'</strong><small>'+pct(share)+'</small></div>';return '<div class="ac-card"><h3>'+title+'</h3><div class="ac-body"><div class="ac-ring" role="img" aria-label="'+l1+' '+pct(p)+', '+l2+' '+pct(q)+'" style="background:'+(valid&&total?'conic-gradient('+c1+' 0% '+p+'%, '+c2+' '+p+'% 100%)':'#8293a544')+'"><div></div></div><div class="ac-values">'+legend(l1,x,p,c1)+legend(l2,y,q,c2)+'</div></div></div>';}).join('');
  return '<div class="arrival-composition"><div class="ac-heading"><h2>'+t('Arrival Composition','Komposisi Ketibaan')+'</h2></div><div class="ac-grid">'+cards+'</div></div>';
 }
-function overviewScopeControl(){
- const root=document.createElement('div');
- root.className='overview-scope';
- root.setAttribute('role','group');
- root.setAttribute('aria-label',t('Overview data scope','Skop data ringkasan'));
- for(const [key,icon,label] of [['agencies','reports',t('All Agencies','Semua Agensi')],['immigration','globe',t('Immigration','Imigresen')]]){
-  const button=document.createElement('button');button.type='button';button.id='overview-scope-'+key;
-  button.setAttribute('aria-pressed',String(key===overviewScope));
-  button.innerHTML=uiIcon(icon)+'<span>'+label+'</span>';
-  button.onclick=()=>{if(overviewScope!==key){overviewScope=key;trendMonth=-1;render();$(button.id)?.focus({preventScroll:true});}};
-  root.append(button);
- }
-$('content').prepend(root);
-}
 render=function(){
  originalRender();
  if(page!==0)return;
  if(overviewScope==='immigration'){
   $('heading').textContent=t('Overview','Ringkasan');
-  const m=+$('month').value,ids=m<0?months.map((_,i)=>i):[m],valid=ids.some(i=>[0,1].some(r=>data[r][i].some(v=>v!=null))),d=sum([0,1].flatMap(r=>ids.map(i=>data[r][i][0]))),n=sum([0,1].flatMap(r=>ids.map(i=>data[r][i][1]))),sea=sum(ids.map(i=>sum(data[0][i]))),air=sum(ids.map(i=>sum(data[1][i])));document.querySelector('.overview-grid .arrival-panel')?.insertAdjacentHTML('beforeend',arrivalComposition(d,n,sea,air,valid,m));overviewScopeControl();return;
+  const m=+$('month').value,ids=m<0?months.map((_,i)=>i):[m],valid=ids.some(i=>[0,1].some(r=>data[r][i].some(v=>v!=null))),d=sum([0,1].flatMap(r=>ids.map(i=>data[r][i][0]))),n=sum([0,1].flatMap(r=>ids.map(i=>data[r][i][1]))),sea=sum(ids.map(i=>sum(data[0][i]))),air=sum(ids.map(i=>sum(data[1][i])));document.querySelector('.overview-grid .arrival-panel')?.insertAdjacentHTML('beforeend',arrivalComposition(d,n,sea,air,valid,m));return;
  }
  const m=+$('month').value, rr=m<0?agencyArrivalRows:agencyArrivalRows.slice(m,m+1), s=Array.from({length:8},(_,i)=>sum(rr.map(r=>r[i]))), d=sum(s.slice(0,4)), n=sum(s.slice(4)), a=s[0]+s[4], total=d+n;
  const cardBox=document.querySelector('.cards-overview');
@@ -997,7 +983,7 @@ render=function(){
 
  const rank=document.querySelector('.overview-grid > section');if(rank){const heading=rank.querySelector('h2');const countryIds=months.map((_,i)=>i);const foreignCodes=new Set();let countryRecorded=false;for(const [name,sea,air] of countries){if(countryIds.some(i=>sea[i]!=null||air[i]!=null))countryRecorded=true;const code=countryCodes[name];if(code&&code!=='-'&&!['MY','MYS'].includes(String(code).toUpperCase())&&!/^(MALAYSIA|MALAYSIAN)$/i.test(name.trim())&&!isGroupedCountry(name)&&countryIds.some(i=>sea[i]>0||air[i]>0))foreignCodes.add(String(code).toUpperCase());}const count=countryRecorded?foreignCodes.size:'—';heading.insertAdjacentHTML('beforebegin','<div class="overview-country-count"><span class="occ-icon">'+uiIcon('globe')+'</span><div><small>'+t('Countries with Arrivals','Negara dengan Ketibaan')+' · 2026</small><strong>'+count+'</strong></div></div>');}
  $('heading').textContent=t('Overview','Ringkasan');
- overviewScopeControl();
+ 
 };
 setupTheme();setupNavigation();render();</script><script>
 (function(){

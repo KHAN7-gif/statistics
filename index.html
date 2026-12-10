@@ -952,10 +952,7 @@ function arrivalComposition(d,n,sea,air,valid,m){
 render=function(){
  originalRender();
  if(page!==0)return;
- if(overviewScope==='immigration'){
-  $('heading').textContent=t('Overview','Ringkasan');
-  const m=+$('month').value,ids=m<0?months.map((_,i)=>i):[m],valid=ids.some(i=>[0,1].some(r=>data[r][i].some(v=>v!=null))),d=sum([0,1].flatMap(r=>ids.map(i=>data[r][i][0]))),n=sum([0,1].flatMap(r=>ids.map(i=>data[r][i][1]))),sea=sum(ids.map(i=>sum(data[0][i]))),air=sum(ids.map(i=>sum(data[1][i])));document.querySelector('.overview-grid .arrival-panel')?.insertAdjacentHTML('beforeend',arrivalComposition(d,n,sea,air,valid,m));return;
- }
+
  const m=+$('month').value, rr=m<0?agencyArrivalRows:agencyArrivalRows.slice(m,m+1), s=Array.from({length:8},(_,i)=>sum(rr.map(r=>r[i]))), d=sum(s.slice(0,4)), n=sum(s.slice(4)), a=s[0]+s[4], total=d+n;
  const cardBox=document.querySelector('.cards-overview');
  const metric=(label,val,i,icon)=>'<div class="kpi-pair-item"><small class="kpi-name">'+uiIcon(icon)+label+'</small><strong>'+(rr.length?fmt(val):'—')+'</strong>'+miniTrend(i,label)+'</div>';

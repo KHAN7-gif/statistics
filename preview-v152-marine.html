@@ -1053,7 +1053,7 @@ const m=+$('month').value, rows=marineMenumbok.map((r,i)=>marineRoute===1?r:mari
 $('heading').textContent=t('Data by Department','Data Mengikut Agensi');$('siteFooter').hidden=true;$('month').hidden=false;$('printReport').hidden=true;
 const nav='<div class="dept-options">'+groups.map((a,i)=>'<button class="'+(i===department?'active':'')+'" onclick="chooseDepartment('+i+')">'+uiIcon(a[3])+'<strong>'+t(a[0],a[1])+'</strong></button>').join('')+'</div>';
 const tabs='<div class="agency-modes marine-scope" role="group" aria-label="'+t('Marine routes','Laluan Jabatan Laut')+'">'+[[t('All','Semua'),'reports'],['Menumbok (Ro-Ro)','ferry'],['Muara','ferry']].map(([name,icon],i)=>'<button type="button" id="marine-scope-'+i+'" aria-pressed="'+String(marineRoute===i)+'" onclick="selectMarineRoute('+i+')">'+uiIcon(icon)+'<span>'+name+'</span></button>').join('')+'</div>';
-const chart='<svg viewBox="0 0 660 225" style="width:100%;height:auto">'+[30,70,110,150,190].map(y=>'<path d="M20 '+y+'H640" stroke="currentColor" opacity=".15" stroke-dasharray="4 4"/>').join('')+months.map((n,i)=>{let x=20+i*52,r=rows[i];return (r?'<rect x="'+x+'" y="'+(190-r[marineMetric]/max*155)+'" width="30" height="'+r[marineMetric]/max*155+'" fill="'+c+'" rx="4"><title>'+n+' '+fmt(r[marineMetric])+'</title></rect>':'<rect x="'+x+'" y="35" width="30" height="155" fill="none" stroke="currentColor" opacity=".3" stroke-dasharray="4 4"/>')+'<text x="'+(x+15)+'" y="210" text-anchor="middle" font-size="11" fill="currentColor">'+n+'</text>'}).join('')+'</svg>';
+const chart='<svg data-marine-monthly viewBox="0 0 660 225" style="width:100%;height:auto">'+[30,70,110,150,190].map(y=>'<path d="M20 '+y+'H640" stroke="currentColor" opacity=".15" stroke-dasharray="4 4"/>').join('')+months.map((n,i)=>{let x=20+i*52,r=rows[i];return (r?'<rect x="'+x+'" y="'+(190-r[marineMetric]/max*155)+'" width="30" height="'+r[marineMetric]/max*155+'" fill="'+c+'" rx="4" data-month="'+monthName(i)+'" data-value="'+fmt(r[marineMetric])+'"><title>'+n+' '+fmt(r[marineMetric])+'</title></rect>':'<rect x="'+x+'" y="35" width="30" height="155" fill="none" stroke="currentColor" opacity=".3" stroke-dasharray="4 4"/>')+'<text x="'+(x+15)+'" y="210" text-anchor="middle" font-size="11" fill="currentColor">'+n+'</text>'}).join('')+'</svg>';
 const firstLabel=marineRoute===1?t('Passengers without vehicles','Penumpang tanpa kenderaan'):marineRoute===0?t('Passengers (source label)','Penumpang (label sumber)'):t('Passengers','Penumpang');
 const secondLabel=marineRoute===1?t('Passengers with vehicles','Penumpang bersama kenderaan'):marineRoute===0?t('Vehicles (source label)','Kenderaan (label sumber)'):t('Vehicles (source label)','Kenderaan (label sumber)');
 const marineMetricLabel=(icon,label)=>'<span class="marine-metric-label">'+uiIcon(icon)+'<span>'+label+'</span></span>';
@@ -1160,7 +1160,8 @@ function enableAgencyChartHints(){
   const bars=[...chart.querySelectorAll('rect')].filter(bar=>bar.querySelector('title'));
   if(!bars.length)continue;
   const wrapper=document.createElement('div');
-  wrapper.className='agency-chart-wrap';
+  const marine=chart.hasAttribute('data-marine-monthly');
+  wrapper.className='agency-chart-wrap'+(marine?' marine-month-chart':'');
   chart.before(wrapper);wrapper.append(chart);
   chart.setAttribute('role','group');
   chart.setAttribute('aria-label',t('Monthly arrival chart','Graf ketibaan bulanan'));
@@ -1168,11 +1169,17 @@ function enableAgencyChartHints(){
   hint.className='agency-chart-hint';
   hint.setAttribute('aria-live','polite');
   const start=t('Hover or tap a bar to see its value.','Halakan tetikus atau ketik bar untuk melihat nilainya.');
-  hint.textContent=start;wrapper.append(hint);
+  hint.textContent=start;if(marine)wrapper.prepend(hint);else wrapper.append(hint);
   let pinned=null;
-  const show=(bar)=>{for(const x of bars)x.classList.toggle('agency-bar-current',x===bar);hint.textContent=bar?.getAttribute('aria-label')||start;};
+  const show=(bar)=>{
+   for(const x of bars)x.classList.toggle('agency-bar-current',x===bar);
+   if(marine&&bar){
+    const month=document.createElement('span'),value=document.createElement('strong');
+    month.textContent=bar.dataset.month;value.textContent=bar.dataset.value;hint.replaceChildren(month,value);
+   }else hint.textContent=bar?.getAttribute('aria-label')||start;
+  };
   for(const bar of bars){
-   const title=bar.querySelector('title'),label=title.textContent;title.remove();
+   const title=bar.querySelector('title'),label=marine?bar.dataset.month+' '+bar.dataset.value:title.textContent;title.remove();
    bar.setAttribute('tabindex','0');bar.setAttribute('role','button');bar.setAttribute('aria-label',label);bar.setAttribute('aria-pressed','false');
    const pick=()=>{pinned=pinned===bar?null:bar;for(const x of bars)x.setAttribute('aria-pressed',String(x===pinned));show(pinned);};
    bar.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')show(bar);});bar.addEventListener('pointerleave',()=>show(pinned));
@@ -1642,4 +1649,8 @@ $('month').onchange=render;$('lang').onchange=render;render();
 #content .marine-metric-label{display:inline-flex;vertical-align:middle;gap:6px;align-items:center;min-width:0;text-align:start}
 #content .marine-metric-label svg{inline-size:17px;block-size:17px;flex:none}
 #content .marine-metrics .marine-metric-label svg{inline-size:19px;block-size:19px}
+</style><style id="v152-marine-month-readout">
+#content .marine-month-chart .agency-chart-hint{display:flex;align-items:baseline;gap:.65rem;min-block-size:44px;padding:8px 12px;margin:0 0 8px}
+#content .marine-month-chart .agency-chart-hint span{font-size:.875rem}
+#content .marine-month-chart .agency-chart-hint strong{font-size:clamp(1.3rem,3vw,1.85rem);line-height:1.15;color:var(--ui-ink);font-weight:750}
 </style></html>

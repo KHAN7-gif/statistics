@@ -936,16 +936,17 @@ function appendAgencyArrivalSummary(){
   [t('Immigration Airport','Imigresen Lapangan Terbang'),s[0]+s[4]],
   [t('Immigration Ferry','Imigresen Feri'),s[3]+s[7]]
  ];
- const express=ldaRoutes.find(([name])=>name==='Menumbok')[1];
+ const express=ldaRoutes.find(([name])=>name==='Menumbok')?.[1]||[];
  const ids=m<0?agencyArrivalRows.map((_,i)=>i):rr.length?[m]:[];
+ const routeValue=series=>{const recorded=ids.map(i=>series[i]).filter(Array.isArray);return recorded.length?sum(recorded.map(sum)):null;};
  const svc=[
-  [t('Menumbok · Ro-Ro ferry','Menumbok · Feri Ro-Ro'),sum(ids.map(i=>sum(marineMenumbok[i])))],
-  [t('Menumbok · Express ferry / boat','Menumbok · Feri Ekspres / bot'),sum(ids.map(i=>sum(express[i])))]
+  [t('Menumbok · Ro-Ro ferry','Menumbok · Feri Ro-Ro'),routeValue(marineMenumbok)],
+  [t('Menumbok · Express ferry / boat','Menumbok · Feri Ekspres / bot'),routeValue(express)]
  ];
  const rows=agencyRows.map(([label,count],i)=>'<tr><th scope="row">'+label+'</th><td>'+(rr.length?fmt(count):'—')+'</td></tr>'+
- (i<2?'<tr class="menumbok-service-row"><td><span aria-hidden="true">↳ </span>'+svc[i][0]+'</td><td>'+(rr.length?fmt(svc[i][1]):'—')+'</td></tr>':'')).join('');
+ (i<2?'<tr class="menumbok-service-row"><td><span aria-hidden="true">↳ </span>'+svc[i][0]+'</td><td>'+(svc[i][1]!=null?fmt(svc[i][1]):'—')+'</td></tr>':'')).join('');
  const box=document.createElement('details');box.className='agency-arrival-summary overview-agencies-compact';box.open=agencySummaryOpen;
- box.innerHTML='<summary>'+uiIcon('reports')+t('Arrival by agency','Ketibaan mengikut agensi')+'</summary><table><tbody>'+rows+'</tbody></table><p class="data-note">'+t('All Agencies Overview scope (original Jan–Oct series); additional LDA Brunei-route records are excluded. Menumbok Ro-Ro and Express are separate services, already counted in their respective rows.','Skop Ringkasan Semua Agensi (siri awal Jan–Okt); rekod tambahan laluan Brunei daripada LDA tidak dimasukkan. Menumbok Ro-Ro dan Ekspres ialah perkhidmatan berasingan yang sudah termasuk dalam baris agensi masing-masing.')+'</p>';
+ box.innerHTML='<summary>'+uiIcon('reports')+t('Arrival by agency','Ketibaan mengikut agensi')+'</summary><table><tbody>'+rows+'</tbody></table><p class="data-note">'+t('Same scope as All Agencies. Additional LDA Brunei-route records are excluded. Menumbok Ro-Ro and Express are separate services within their respective agency totals. Express route details are available through October only.','Skop sama seperti Ringkasan Semua Agensi. Rekod tambahan laluan Brunei daripada LDA tidak dimasukkan. Menumbok Ro-Ro dan Ekspres ialah perkhidmatan berasingan dalam jumlah agensi masing-masing. Pecahan laluan Ekspres tersedia hingga Oktober sahaja.')+'</p>';
  box.addEventListener('toggle',()=>{agencySummaryOpen=box.open;});
  $('content').append(box);
 }
@@ -1195,7 +1196,18 @@ function enableAgencyChartHints(){
   }
  }
 }
-render=function(){if(page===7){const saved=page;page=6;prior();page=saved;departmentPage();document.querySelectorAll('#content .dept-options').forEach(el=>el.remove());deptNavigation();$('content').classList.add('agency-page');enableAgencyChartHints();appendAgencyArrivalSummary();}else{$('content').classList.remove('agency-page');$('printReport').hidden=page!==0;prior();}const nav=$('nav');const b=document.createElement('button');b.className=page===7?'active':'';b.innerHTML=uiIcon('reports')+'<span>'+t('Departments','Agensi')+'</span>';b.onclick=()=>go(7);nav.insertBefore(b,nav.children[1]||null);if(page===7)Array.from(nav.children).forEach(el=>{if(el!==b)el.classList.remove('active');});};
+function syncDepartmentSidebar(){
+ const nav=$('nav'),b=document.createElement('button'),label=t('Departments','Agensi');
+ b.type='button';b.dataset.navDepartment='';b.title=label;b.setAttribute('aria-label',label);
+ b.className=page===7?'active':'';b.innerHTML=uiIcon('nav-departments')+'<span>'+label+'</span>';b.onclick=()=>go(7);
+ nav.querySelector('[data-nav-department]')?.remove();nav.insertBefore(b,nav.children[1]||null);
+ if(page===7){b.setAttribute('aria-current','page');for(const el of nav.children){if(el!==b){el.classList.remove('active');el.removeAttribute('aria-current');}}}
+}
+render=function(){
+ if(page!==7){$('content').classList.remove('agency-page');$('printReport').hidden=page!==0;prior();syncDepartmentSidebar();return;}
+ page=6;try{prior();}finally{page=7;syncDepartmentSidebar();}
+ departmentPage();document.querySelectorAll('#content .dept-options').forEach(el=>el.remove());deptNavigation();$('content').classList.add('agency-page');enableAgencyChartHints();appendAgencyArrivalSummary();
+};
 $('month').onchange=render;$('lang').onchange=render;render();
 })();
 </script><style id="v61-agency-nav">

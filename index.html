@@ -985,7 +985,7 @@ render=function(){
  const cardBox=document.querySelector('.cards-overview');
  const metric=(label,val,i,icon)=>'<div class="kpi-pair-item"><small class="kpi-name">'+uiIcon(icon)+label+'</small><strong>'+(rr.length?fmt(val):'—')+'</strong>'+miniTrend(i,label)+'</div>';
  const totalLabel=t('Total arrivals','Jumlah ketibaan');
- const target=1200000,yearTotal=sum(agencyArrivalRows.map(row=>sum(row))),progress=100*yearTotal/target;
+ const target=1300000,yearTotal=sum(agencyArrivalRows.map(row=>sum(row))),progress=100*yearTotal/target;
  const annual=Array.from({length:8},(_,i)=>sum(agencyArrivalRows.map(row=>row[i])));
  const mix=[
   [t('Sea · Domestic','Laut · Domestik'),sum(annual.slice(1,4)),'sea-dom'],

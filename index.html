@@ -911,10 +911,15 @@ function setupNavigation(){
 }
 function prepareFullPrint(){
  const clone=$('content').cloneNode(true),selected=Number($('month').value),year=window.dashboardYear||'2026';
+ const period=selected<0?t('All months','Semua bulan'):monthName(selected);
+ const brand='<span class="sheet-brand">LBN<span>statistics</span></span>';
+ const footer=(pageNo,total)=>'<footer class="sheet-footer"><span>'+t('VISITOR & TOURISM DATA · LABUAN','DATA PELAWAT & PELANCONGAN · LABUAN')+'</span>'+(pageNo===1&&(year==='2026'||year.includes('–'))?'<span class="sheet-coverage">'+t('2026 records are partial.','Rekod 2026 belum lengkap.')+'</span>':'')+'<b>'+pageNo+' / '+total+'</b></footer>';
+ const matrix='<div class="print-matrix-page"><div class="print-page-inner"><div class="sheet-matrix-brand">'+brand+'</div>'+fullReport()+'<p class="sheet-data-note">'+t('Dashes indicate months without records, not zero.','Tanda sengkang bermaksud bulan tanpa rekod, bukan sifar.')+((year==='2026'||year.includes('–'))?' '+t('2026 records are partial.','Rekod 2026 belum lengkap.'):'')+'</p></div>'+footer(page===0?2:1,page===0?2:1)+'</div>';
  if(page===0){
-  clone.querySelectorAll('button,select,input').forEach(el=>el.remove());
-  $('printSheet').innerHTML='<div class="print-overview"><div class="print-page-inner"><header class="report-head"><h1>LBNstatistics</h1><h2>'+t('Overview','Ringkasan')+' · '+year+' · '+(selected<0?t('All months','Semua bulan'):monthName(selected))+'</h2></header>'+clone.innerHTML+'</div></div><div class="print-matrix-page"><div class="print-page-inner">'+fullReport()+'</div></div>';
- }else $('printSheet').innerHTML=fullReport();
+  clone.querySelectorAll('.country-info-trigger').forEach(el=>el.replaceWith(...el.childNodes));
+  clone.querySelectorAll('button,select,input,.history-all-note').forEach(el=>el.remove());
+  $('printSheet').innerHTML='<div class="print-overview"><div class="print-page-inner"><header class="report-head sheet-overview-head"><div>'+brand+'<h2>'+t('Visitor arrivals overview','Ringkasan ketibaan pelawat')+'</h2></div><div class="sheet-period"><strong>'+year+'</strong><span>'+period+'</span></div></header>'+clone.innerHTML+'</div>'+footer(1,2)+'</div>'+matrix;
+ }else $('printSheet').innerHTML=matrix;
  fitPrintPages();
 }
 function printFullReport(){prepareFullPrint();window.print();}
@@ -1800,4 +1805,52 @@ $('month').onchange=render;$('lang').onchange=render;render();})();
  .print-matrix-page .report-matrix thead th{text-align:center!important;vertical-align:middle!important}
  .print-matrix-page .report-matrix tbody tr.report-total :is(th,td),.print-matrix-page .report-matrix tbody tr.report-group-total :is(th,td){font-weight:750!important}
 }
-</style><style>.history-tools[hidden]{display:none!important}.history-all-note{text-align:right;line-height:1.4;margin:10px 0 4px}</style></html>
+</style><style>.history-tools[hidden]{display:none!important}.history-all-note{text-align:right;line-height:1.4;margin:10px 0 4px}</style><style id="print-typography-v166">@media print{
+.print-sheet{font-family:system-ui,sans-serif;color:#18233c;--ui-muted:#4a556d;--ui-line:#d1d8e5;--ui-ink:#18233c;--ui-text:#18233c;font-size:9pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.print-sheet>.print-overview,.print-sheet>.print-matrix-page{height:188mm!important;padding-bottom:8mm!important}
+.print-sheet .print-page-inner{max-width:277mm;padding-bottom:8mm;box-sizing:border-box}
+.print-sheet .sheet-brand{color:#192743;font-size:15pt;font-weight:800;letter-spacing:-.02em}.print-sheet .sheet-brand span{color:#087f77}
+.print-sheet .sheet-overview-head{display:flex;align-items:flex-end;justify-content:space-between;text-align:left;padding:0 0 3mm;border:0;border-bottom:1mm solid #6d5bc5;margin:0 0 4mm}
+.print-sheet .sheet-overview-head h2{font-size:17pt;font-weight:750;margin:1mm 0 0}
+.print-sheet .sheet-period{text-align:right;display:grid;gap:1mm;font-size:9pt}.print-sheet .sheet-period strong{font-size:14pt;color:#4c3e92}
+.print-sheet .kpi-three-part{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1.25fr)!important;margin:0 0 4mm!important;align-items:stretch;min-height:0!important}
+.print-sheet .kpi-three-part>.kpi-unified{grid-column:auto!important;padding:2.5mm!important;min-height:0!important;background:#f1efff!important}
+.print-sheet .kpi-three-part>.kpi-pair{min-height:0!important;padding:2.5mm!important}
+.print-sheet .kpi-three-part .kpi-pair-item{min-height:0!important;padding:0 1mm!important}
+.print-sheet .kpi-three-part strong{font-size:16pt!important;color:#192743!important}.print-sheet .kpi-three-part small{font-size:8pt}
+.print-sheet .kpi-three-part .kpi-pair-heading{font-size:8pt;margin:0 0 1mm}
+.print-sheet .overview-grid{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)!important;align-items:start!important;gap:4mm!important}
+.print-sheet .overview-grid :is(section,.arrival-panel,.arrival-composition,.ac-card){height:auto!important;min-height:0!important;overflow:visible!important;margin:0 0 2mm!important}
+.print-sheet .overview-grid #rank{width:100%;table-layout:auto!important}.print-sheet .overview-grid #rank td,.print-sheet .overview-grid #rank th{padding:1.3mm 1mm!important;font-size:8pt!important}
+.print-sheet .overview-grid #rank td:nth-child(2),.print-sheet .overview-grid #rank th:nth-child(2){text-align:left!important}
+.print-sheet .overview-grid #rank .country-label{display:flex;align-items:center;gap:1.5mm;color:#18233c!important;margin:0}
+.print-sheet .overview-grid #rank .country-label img{width:5mm;height:3mm;object-fit:contain}.print-sheet .overview-grid #rank .bar{display:none}
+.print-sheet .overview-grid #rank tr:nth-child(even){background:#f6f7fb}
+.print-sheet .overview-grid .arrival-panel figure>svg{height:42mm!important;min-height:0!important;max-height:42mm!important}
+.print-sheet .ac-grid{grid-template-columns:1fr 1fr!important}.print-sheet .ac-ring{width:18mm!important;height:18mm!important;min-width:0!important}
+.print-sheet .overview-country-count{padding:0 0 2mm;margin:0 0 3mm}
+.print-sheet .sheet-matrix-brand{margin:0 0 3mm;padding:0 0 2mm;border-bottom:1mm solid #6d5bc5}
+.print-sheet .print-matrix-page .report-head{text-align:left!important;margin:0 0 4mm!important}
+.print-sheet .print-matrix-page .report-head h2{font-size:14pt!important;margin:0 0 1mm}
+.print-sheet .report-matrix thead tr:first-child th{background:#eeeaff!important;color:#392e72}
+.print-sheet .report-matrix thead tr:nth-child(2) th{background:#f4f1ff!important}
+.print-sheet .report-matrix thead tr:nth-child(3) th{background:#f8f7fd!important}
+.print-sheet .report-matrix tr.report-total{background:#eeeaff!important}
+.print-sheet .report-matrix tbody tr.report-group-total{background:#f1f5fa!important}
+.print-sheet .report-matrix :is(td,th){border-color:#a7b2c7!important;font-size:8pt!important}
+.print-sheet .sheet-data-note{margin:3mm 0 0;color:#43516c;font-size:8pt}
+.print-sheet .sheet-footer{display:flex!important;position:absolute;bottom:0;left:0;right:0;justify-content:space-between;align-items:center;border-top:1px solid #cad2df;padding-top:2mm;font-size:7.5pt;letter-spacing:.04em;color:#43516c;background:#fff}
+.print-sheet .sheet-overview-head{padding-bottom:2mm!important;margin-bottom:3mm!important}.print-sheet .sheet-overview-head h2{font-size:15pt!important}
+.print-sheet .print-overview .kpi-card-0{min-height:0!important;gap:1mm!important;padding:0!important}.print-sheet .print-overview .kpi-name{min-height:0!important;flex-direction:row!important;gap:1mm!important}
+.print-sheet .print-overview .kpi-name svg{width:13px!important;height:13px!important;padding:0!important}.print-sheet .print-overview .kpi-three-part strong{margin:1mm 0!important}
+.print-sheet .print-overview .kpi-three-part{margin-bottom:3mm!important}.print-sheet .print-overview .kpi-pair-item svg:not(.ui-icon){height:22px!important}
+.print-sheet .print-overview .overview-grid .arrival-panel{padding:0!important}.print-sheet .print-overview .overview-grid .arrival-panel figure>svg{height:36mm!important;min-height:0!important;max-height:36mm!important}
+.print-sheet .print-overview .trend-v99,.print-sheet .print-overview .overview-grid figure{padding:2mm!important;margin:1mm 0 2mm!important}
+.print-sheet .print-overview .ac-heading{margin:0 0 1mm}.print-sheet .print-overview .ac-grid{gap:2mm}.print-sheet .print-overview .ac-card{padding:2mm!important}
+.print-sheet .print-overview .ac-card h3{margin:0 0 1mm!important;font-size:8.5pt}
+.print-sheet .print-overview .ac-body{display:flex!important;flex-wrap:nowrap!important;gap:2mm!important;min-height:0!important}
+.print-sheet .print-overview .ac-ring{width:13mm!important;height:13mm!important;flex:0 0 13mm}
+.print-sheet .print-overview .ac-values{display:grid;flex:1;min-width:0;gap:1mm!important}.print-sheet .print-overview .ac-legend{padding:0!important;line-height:1.15!important;font-size:7.5pt!important}
+.print-sheet .print-overview .ac-legend strong{margin:0!important;font-size:8.5pt!important}.print-sheet .print-overview .ac-legend small{font-size:7pt!important}
+.print-sheet .sheet-coverage{margin-left:auto;margin-right:4mm;letter-spacing:0}
+}</style></html>

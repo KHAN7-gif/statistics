@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" data-theme="night" data-menu="closed"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LBNstatistics · Tourism Arrivals Dashboard</title><style>
+<!doctype html><html lang="en" data-theme="normal" data-menu="closed"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LBNstatistics · Tourism Arrivals Dashboard</title><style>
 *{box-sizing:border-box}body{margin:0;font:15px system-ui;color:#142d43;background:#f3f6fa}aside{position:fixed;width:240px;height:100vh;background:#102b46;color:white;padding:28px 18px}h1{font-size:27px;margin:0}small{color:#8194a6}aside small{color:#a9c3d7}nav{margin-top:35px}button,select,input{font:inherit;padding:10px 13px;border:1px solid #dbe3eb;border-radius:8px;background:white;color:inherit}nav button{display:block;width:100%;text-align:left;background:transparent;color:#d8e6ef;border:0;margin:6px 0;cursor:pointer}nav button.active,nav button:hover{background:#244660;color:white}main{margin-left:240px;padding:28px 34px;max-width:1700px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.filters{display:flex;gap:8px;flex-wrap:wrap}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:24px 0}.card,section{background:white;border:1px solid #e0e7ee;border-radius:14px;padding:20px}.card strong{display:block;font-size:32px;margin:10px 0}.grid{display:grid;grid-template-columns:2fr 1fr;gap:16px}section{margin-bottom:16px;overflow:auto}h2{font-size:18px;margin:0 0 16px}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:11px;border-bottom:1px solid #edf1f5}th{font-size:12px;color:#64788a} .bar{height:8px;background:#16a89d;border-radius:5px}.muted{color:#64788a}.notice{background:#fff6df;padding:12px;border-radius:8px;margin:12px 0}svg{width:100%;height:auto} @media(max-width:900px){aside{position:static;width:100%;height:auto;padding:16px}nav{display:flex;overflow:auto;margin-top:12px}nav button{white-space:nowrap;width:auto}main{margin:0;padding:16px}.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}@media(max-width:420px){.card strong{font-size:24px}.card{padding:12px}} .country-label{display:flex;gap:.55rem;align-items:center;min-width:0;margin-bottom:.28rem}.country-label img{width:24px;height:16px;object-fit:contain;flex:none;border-radius:2px;box-shadow:0 0 0 1px #142d4323}.country-label span{overflow-wrap:anywhere}
 .country-corporate{padding:0;overflow:hidden;border-radius:12px;border-color:#d9e3ed}
 .country-corporate .country-top{padding:18px 22px 15px;border-top:3px solid #187e82;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -663,16 +663,19 @@ function uiIcon(key){
  return `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${controlIcons[key]}</svg>`;
 }
 function routeLabel(k,label){return `<span class="route-label ${k?'route-air':'route-sea'}">${uiIcon(k?'plane':'ferry')}<span>${label}</span></span>`;}
-function setTheme(mode){
+function setTheme(mode,remember=true){
  const theme=mode==='night'?'night':'normal';
  document.documentElement.dataset.theme=theme;
+ if(remember){try{localStorage.setItem('lbnstatistics.theme',theme);}catch{}}
  $('themeNormal').setAttribute('aria-pressed',String(theme==='normal'));
  $('themeNight').setAttribute('aria-pressed',String(theme==='night'));
 }
 function setupTheme(){
  $('themeNormal').innerHTML=uiIcon('sun');
  $('themeNight').innerHTML=uiIcon('moon');
- setTheme('night');
+ let saved=null;
+ try{saved=localStorage.getItem('lbnstatistics.theme');}catch{}
+ setTheme(saved==='night'?'night':'normal',false);
 }
 function miniOverviewValues(metric){
  if(isAgencyOverview())return months.map((_,i)=>{

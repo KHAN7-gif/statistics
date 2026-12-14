@@ -1766,7 +1766,7 @@ render=function(){
   const note=document.createElement('p');note.className='data-note history-all-note';
   const period=m<0?t('All recorded months','Semua bulan yang direkod'):monthName(m);
   note.textContent=allYearLabel+' · '+period+' · '+t('2026 records are partial.','Rekod 2026 belum lengkap.');
-  $('content').prepend(note);
+  $('content').append(note);
  }
  picker.hidden=![0,1,2,3,4,7].includes(page);
  if(page===0){const printer=$('printReport');printer.hidden=false;printer.disabled=false;}
@@ -1800,4 +1800,4 @@ $('month').onchange=render;$('lang').onchange=render;render();})();
  .print-matrix-page .report-matrix thead th{text-align:center!important;vertical-align:middle!important}
  .print-matrix-page .report-matrix tbody tr.report-total :is(th,td),.print-matrix-page .report-matrix tbody tr.report-group-total :is(th,td){font-weight:750!important}
 }
-</style><style>.history-tools[hidden]{display:none!important}</style></html>
+</style><style>.history-tools[hidden]{display:none!important}.history-all-note{text-align:right;line-height:1.4;margin:10px 0 4px}</style></html>

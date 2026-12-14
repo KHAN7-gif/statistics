@@ -1747,6 +1747,68 @@ const allCountries=(()=>{
  }
  return [...merged.values()];
 })();
+let yearlyMetric='total';
+const yearlyColors=['#6e49c9','#007d75','#b45309','#2563c8'];
+const yearlyDashes=['','7 4','2 4','12 5'];
+function yearlyLabel(){return t('Yearly Trends','Trend Tahunan');}
+function yearlyValue(row,mode){
+ if(!row)return null;
+ if(mode==='dom')return sum(row.slice(0,4));
+ if(mode==='intl')return sum(row.slice(4));
+ const byAir=row[0]+row[4];
+ if(mode==='air')return byAir;
+ if(mode==='sea')return sum(row)-byAir;
+ return sum(row);
+}
+function addYearlyNav(active){
+ const link=document.createElement('button');
+ link.type='button';link.dataset.navYearly='';link.className=active?'active':'';
+ link.title=yearlyLabel();link.setAttribute('aria-label',yearlyLabel());
+ link.innerHTML=uiIcon('bar')+'<span>'+yearlyLabel()+'</span>';link.onclick=()=>go(9);
+ const nav=$('nav');nav.firstElementChild?.after(link);
+ if(active){
+  for(const btn of nav.children){btn.classList.toggle('active',btn===link);btn.removeAttribute('aria-current');}
+  link.setAttribute('aria-current','page');
+ }
+}
+function renderYearly(){
+ const metrics=[['total',t('Total','Jumlah')],['dom',t('Domestic','Domestik')],['intl',t('International','Antarabangsa')],['air',t('By Air','Udara')],['sea',t('By Sea','Laut')]];
+ const title=metrics.find(([k])=>k===yearlyMetric)[1], labels=months.map((_,i)=>monthName(i));
+ const series=allYears.map((year,i)=>({year,color:yearlyColors[i],dash:yearlyDashes[i],
+  vals:months.map((_,j)=>year==='2026'&&yearlyMetric==='air'&&j>=10?null:yearlyValue((archive[year]||current)[j],yearlyMetric))}));
+ const fmtV=v=>v==null?'—':fmt(v), totals=series.map(y=>sum(y.vals));
+ const signed=(n,display)=>n===0?display(0):(n>0?'+':'−')+display(Math.abs(n));
+ const growth=(entry,i)=>{
+   if(i===0)return '<small class="yt-baseline">'+t('Base year','Tahun asas')+'</small>';
+   const prev=series[i-1], comparable=entry.year==='2026'?10:12;
+   const indexes=months.map((_,j)=>j).filter(j=>j<comparable&&entry.vals[j]!=null&&prev.vals[j]!=null);
+   const now=sum(indexes.map(j=>entry.vals[j])), then=sum(indexes.map(j=>prev.vals[j]));
+   const difference=now-then, pct=then>0?difference/then*100:null;
+   const word=difference>0?t('Increase','Peningkatan'):difference<0?t('Decrease','Penurunan'):t('No change','Tiada perubahan');
+   const kind=difference>0?'up':difference<0?'down':'flat';
+   const basis=entry.year==='2026'?labels[0]+'–'+labels[9]:t('Full year','Setahun penuh');
+   return '<div class="yt-delta" data-direction="'+kind+'"><b>'+word+' '+(pct==null?'—':signed(pct,n=>n.toFixed(1))+'%')+'</b><strong>'+signed(difference,fmt)+'</strong><small>'+basis+' · '+t('vs','berbanding')+' '+prev.year+'</small></div>';
+ };
+ const narrow=window.matchMedia('(max-width:600px)').matches;
+ const W=narrow?430:860,H=narrow?250:290,left=narrow?41:58,right=18,top=16,bottom=H-35;
+ const peak=Math.max(1,...series.flatMap(r=>r.vals.filter(v=>v!=null)));
+ const unit=10**Math.floor(Math.log10(peak/4)), scaled=peak/(4*unit);
+ const step=(scaled<=1?1:scaled<=2?2:scaled<=2.5?2.5:scaled<=5?5:10)*unit, max=Math.ceil(peak/step)*step;
+ const x=i=>left+i*(W-left-right)/11,y=v=>bottom-v/max*(bottom-top);
+ const axis=Array.from({length:Math.round(max/step)+1},(_,i)=>i*step).map(v=>'<path class="yt-gridline" d="M'+left+' '+y(v)+'H'+(W-right)+'"/><text x="'+(left-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+(v>=1000?(v/1000)+'k':v)+'</text>').join('');
+ const labelsX=labels.map((name,i)=>!narrow||i%2===0||i===11?'<text x="'+x(i)+'" y="'+(H-9)+'" text-anchor="middle">'+name+'</text>':'').join('');
+ const curves=series.map(({vals,year,color,dash})=>{
+  let d='',started=false;
+  vals.forEach((v,i)=>{if(v==null||(year==='2026'&&i===10)){started=false;return;}d+=(started?' L':' M')+x(i)+' '+y(v);started=true;});
+  const partial=year==='2026'&&vals[10]!=null?'<path class="yt-trace" style="--series:'+color+'" stroke-dasharray="3 5" d="M'+x(9)+' '+y(vals[9])+'L'+x(10)+' '+y(vals[10])+'"/>':'';
+  return '<g data-year-series="'+year+'" style="--series:'+color+'"><path class="yt-trace" stroke-dasharray="'+dash+'" d="'+d+'"/>'+partial+vals.map((v,i)=>v==null?'':'<circle class="yt-point'+(year==='2026'&&i===10?' yt-partial':'')+'" cx="'+x(i)+'" cy="'+y(v)+'" r="3"><title>'+year+' · '+labels[i]+': '+fmt(v)+(year==='2026'&&i===10?' ('+t('Partial','Separa')+')':'')+'</title></circle>').join('')+'</g>';
+ }).join('');
+ const chart='<svg class="yt-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+t('Monthly arrivals comparison','Bandingan ketibaan bulanan')+' · '+title+'">'+axis+labelsX+curves+'</svg>';
+ const table='<details class="yt-table"><summary>'+t('Monthly figures','Angka bulanan')+'</summary><div><table><thead><tr><th scope="col">'+t('Month','Bulan')+'</th>'+series.map(z=>'<th scope="col">'+z.year+'</th>').join('')+'</tr></thead><tbody>'+months.map((_,i)=>'<tr><th scope="row">'+labels[i]+'</th>'+series.map(z=>'<td>'+fmtV(z.vals[i])+(z.year==='2026'&&i===10&&z.vals[i]!=null?' *':'')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></details>';
+ $('heading').textContent=yearlyLabel();$('month').hidden=true;$('printReport').hidden=true;
+ $('content').innerHTML='<div class="yearly-view"><section class="yt-chart-panel"><div class="yt-title"><div><h2>'+t('Monthly arrival comparison','Bandingan ketibaan bulanan')+'</h2><p>'+allYearLabel+' · '+t('All agencies','Semua agensi')+'</p></div><div class="yt-metrics" role="group" aria-label="'+t('Arrival measure','Ukuran ketibaan')+'">'+metrics.map(([key,label])=>'<button type="button" data-yt-metric="'+key+'" aria-pressed="'+(key===yearlyMetric)+'">'+label+'</button>').join('')+'</div></div><div class="yt-cards">'+series.map((z,i)=>'<article class="yt-card" data-yt-year="'+z.year+'" style="--series:'+z.color+'"><div class="yt-year"><b>'+z.year+'</b>'+(z.year==='2026'?'<span>'+t('Partial','Separa')+'</span>':'')+'</div><div class="yt-total">'+fmt(totals[i])+'</div>'+growth(z,i)+'</article>').join('')+'</div>'+chart+'<p class="yt-note">'+t('2026 is incomplete. Year-on-year change vs 2025 uses January–October. November is partial; December is not available.','Rekod 2026 belum lengkap. Perubahan berbanding 2025 guna Januari–Oktober. November separa; Disember belum tersedia.')+'</p>'+table+'</section></div>';
+ for(const button of $('content').querySelectorAll('[data-yt-metric]'))button.onclick=()=>{yearlyMetric=button.dataset.ytMetric;renderYearly();$('content').querySelector('[data-yt-metric="'+yearlyMetric+'"]')?.focus({preventScroll:true});};
+}
 const picker=document.createElement('div');
 picker.className='history-tools';
 picker.innerHTML='<select id="historyYear"><option value="all">All</option><option>2026</option><option>2025</option><option>2024</option><option>2023</option></select>';
@@ -1766,7 +1828,13 @@ render=function(){
  months.forEach((_,i)=>{$('month').options[i+1].textContent=monthName(i);});
  yearSelect.setAttribute('aria-label',t('Year','Tahun'));
  yearSelect.options[0].textContent=t('All','Semua');
+ if(page===9){
+  page=6;try{prior();}finally{page=9;}
+  picker.hidden=true;
+  addYearlyNav(true);renderYearly();return;
+ }
  prior();
+ addYearlyNav(false);
  if(allMode&&[0,1,2,3,4,7].includes(page)){
   const note=document.createElement('p');note.className='data-note history-all-note';
   const period=m<0?t('All recorded months','Semua bulan yang direkod'):monthName(m);
@@ -1853,4 +1921,14 @@ $('month').onchange=render;$('lang').onchange=render;render();})();
 .print-sheet .print-overview .ac-values{display:grid;flex:1;min-width:0;gap:1mm!important}.print-sheet .print-overview .ac-legend{padding:0!important;line-height:1.15!important;font-size:7.5pt!important}
 .print-sheet .print-overview .ac-legend strong{margin:0!important;font-size:8.5pt!important}.print-sheet .print-overview .ac-legend small{font-size:7pt!important}
 .print-sheet .sheet-coverage{margin-left:auto;margin-right:4mm;letter-spacing:0}
-}</style></html>
+}</style><style id="yearly-trends">
+.yearly-view{max-width:1320px}.yt-chart-panel{background:var(--ui-panel);border:1px solid var(--ui-line);padding:clamp(14px,2.2vw,26px);overflow:hidden}
+.yt-title{display:flex;justify-content:space-between;align-items:flex-start;gap:10px 20px;flex-wrap:wrap;margin-bottom:15px}.yt-title h2{margin:0 0 4px}.yt-title p{margin:0;color:var(--ui-muted);font-size:.86rem}
+.yt-metrics{display:flex;flex-wrap:wrap;gap:6px}.yt-metrics button{background:transparent;border:1px solid var(--ui-line);color:var(--ui-text);padding:7px 10px;min-height:38px;cursor:pointer}.yt-metrics button[aria-pressed=true]{background:var(--ui-active-bg);color:var(--ui-active);border-color:var(--ui-active);font-weight:700}
+.yt-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}.yt-card{min-width:0;padding:10px 12px;border:1px solid var(--ui-line);border-top:3px solid var(--series);border-radius:10px}
+.yt-year{display:flex;align-items:center;gap:8px;line-height:1.15}.yt-year span{color:var(--ui-muted);font-size:.7rem}.yt-total{font-variant-numeric:tabular-nums;font-size:clamp(19px,2.3vw,29px);font-weight:800;margin:4px 0}
+.yt-delta{display:grid;gap:2px;font-size:.78rem}.yt-delta b,.yt-delta strong{color:inherit}.yt-delta small,.yt-baseline{color:var(--ui-muted);font-size:.72rem}.yt-delta[data-direction=up]{color:#08764d}.yt-delta[data-direction=down]{color:#b72d42}html[data-theme=night] .yt-delta[data-direction=up]{color:#86ebbc}html[data-theme=night] .yt-delta[data-direction=down]{color:#fca5ae}
+.yt-chart{display:block;width:100%;height:auto;max-height:320px}.yt-chart text{fill:var(--ui-muted);font-size:11px}.yt-gridline{stroke:var(--ui-line);stroke-width:1;fill:none}.yt-trace{fill:none;stroke:var(--series);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}.yt-point{fill:var(--series);stroke:var(--ui-panel);stroke-width:1}.yt-point.yt-partial{fill:var(--ui-panel);stroke:var(--series);stroke-width:2}
+html[data-theme=night] .yt-trace,html[data-theme=night] .yt-point{filter:brightness(1.55)}.yt-note{margin:6px 0 10px;color:var(--ui-muted);font-size:.77rem;line-height:1.45}.yt-table summary{cursor:pointer;color:var(--ui-active);font-weight:700}.yt-table>div{overflow:auto;margin-top:8px}.yt-table :is(th,td){padding:6px 8px;text-align:right;font-variant-numeric:tabular-nums}.yt-table th:first-child{text-align:left}
+@media(max-width:600px){.yt-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.yt-card{padding:8px}.yt-metrics button{min-height:40px;padding:5px 8px}.yt-chart text{font-size:12px}}
+</style></html>

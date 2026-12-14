@@ -738,7 +738,11 @@ function arrivalCountryCount(ids) {
  for(const [name,sea,air] of countries){
   if(ids.some(i=>sea[i]!=null||air[i]!=null))recorded=true;
   const code=countryCodes[name];
-  if(code&&code!=='-'&&ids.some(i=>sea[i]>0||air[i]>0))codes.add(code);
+  if(isGroupedCountry(name)||/^(MALAYSIA|MALAYSIAN)$/i.test(name.trim())||code==='MY'||code==='MYS')continue;
+  // The source records Korea, but does not specify North or South.
+  const aliases={'SPAIN':'ES','MOROCCO':'MA','NETHERLANDS':'NL','REPUBLIC OF SOUTH SUDAN':'SS','RUSSIA':'RU','KOREA':'KOREA'};
+  const identity=code&&code!=='-'?code:aliases[name.trim().toUpperCase()];
+  if(identity&&ids.some(i=>sea[i]>0||air[i]>0))codes.add(identity);
  }
  return recorded?codes.size:'—';
 }
@@ -1014,7 +1018,7 @@ render=function(){
  for(const child of [...left.children])if(child!==panel)child.remove();
  
 
- const rank=document.querySelector('.overview-grid > section');if(rank){const heading=rank.querySelector('h2');const countryIds=m<0?months.map((_,i)=>i):[m];const foreignCodes=new Set();let countryRecorded=false;for(const [name,sea,air] of countries){if(countryIds.some(i=>sea[i]!=null||air[i]!=null))countryRecorded=true;const code=countryCodes[name];if(code&&code!=='-'&&!['MY','MYS'].includes(String(code).toUpperCase())&&!/^(MALAYSIA|MALAYSIAN)$/i.test(name.trim())&&!isGroupedCountry(name)&&countryIds.some(i=>sea[i]>0||air[i]>0))foreignCodes.add(String(code).toUpperCase());}const count=countryRecorded?foreignCodes.size:'—';heading.insertAdjacentHTML('beforebegin','<div class="overview-country-count"><span class="occ-icon">'+uiIcon('globe')+'</span><div><small>'+t('Countries with Arrivals','Negara dengan Ketibaan')+' · '+(window.dashboardYear||2026)+'</small><strong>'+count+'</strong></div></div>');}
+ const rank=document.querySelector('.overview-grid > section');if(rank){const heading=rank.querySelector('h2');const countryIds=m<0?months.map((_,i)=>i):[m];const count=arrivalCountryCount(countryIds);heading.insertAdjacentHTML('beforebegin','<div class="overview-country-count"><span class="occ-icon">'+uiIcon('globe')+'</span><div><small>'+t('Countries with Arrivals','Negara dengan Ketibaan')+' · '+(window.dashboardYear||2026)+'</small><strong>'+count+'</strong></div></div>');}
  $('heading').textContent=t('Overview','Ringkasan');
  
 };

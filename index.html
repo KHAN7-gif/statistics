@@ -1765,7 +1765,7 @@ function addYearlyNav(active){
  link.type='button';link.dataset.navYearly='';link.className=active?'active':'';
  link.title=yearlyLabel();link.setAttribute('aria-label',yearlyLabel());
  link.innerHTML=uiIcon('bar')+'<span>'+yearlyLabel()+'</span>';link.onclick=()=>go(9);
- const nav=$('nav');nav.firstElementChild?.after(link);
+ const nav=$('nav'),about=nav.querySelector('button[onclick="go(6)"]');nav.insertBefore(link,about);
  if(active){
   for(const btn of nav.children){btn.classList.toggle('active',btn===link);btn.removeAttribute('aria-current');}
   link.setAttribute('aria-current','page');
